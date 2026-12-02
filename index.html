@@ -1,5 +1,10 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <title>Revisão de Programação</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
   /* Layout: coluna única de leitura, cartão de questão no centro, grade de navegação 5x4 abaixo. */
@@ -12,6 +17,7 @@
     --accent: #1d4ed8;
     --accent-fg: #ffffff;
     --accent-soft: #e8eefc;
+    color-scheme: light;
     --ok: #15803d;
     --ok-bg: #e6f4ea;
     --bad: #b91c1c;
@@ -34,14 +40,18 @@
     color-scheme: dark;
   }
 
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; }
+  [hidden] { display: none !important; }
+  .btn, .opt, .chip { touch-action: manipulation; }
   body {
     background: var(--bg);
     color: var(--fg);
     font-family: var(--font-body);
     font-size: 16px;
     line-height: 1.55;
-    padding-block: 20px 40px;
+    padding-block: calc(20px + env(safe-area-inset-top, 0px)) calc(40px + env(safe-area-inset-bottom, 0px));
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
@@ -102,7 +112,26 @@
   .chip.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
   .chip.bad { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
   .chip.cur { outline: 3px solid var(--accent); outline-offset: 1px; }
-  @media (max-width: 480px) { .nav { grid-template-columns: repeat(5, minmax(0, 1fr)); } .card { padding: 16px; } }
+  .fb { scroll-margin-bottom: 96px; }
+  @media (max-width: 560px) {
+    body { font-size: 17px; padding-block: calc(14px + env(safe-area-inset-top, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)); }
+    h1 { font-size: 1.3rem; }
+    .card { padding: 16px; gap: 14px; }
+    .qtext { font-size: 1.12rem; }
+    .opt { padding: 14px; min-height: 56px; gap: 12px; }
+    .letter { width: 30px; height: 30px; font-size: 14px; }
+    .nav { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .chip { aspect-ratio: auto; min-height: 46px; font-size: 15px; }
+    .card > .actions.bar {
+      position: sticky; bottom: 0; z-index: 5; flex-wrap: nowrap;
+      margin: 0 -16px -16px;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+      background: var(--surface); border-top: 1px solid var(--line); border-radius: 0 0 10px 10px;
+    }
+    .card > .actions.bar .btn { flex: 1; }
+    .card > .actions.bar .spacer { display: none; }
+    .wrap > .actions .btn { flex: 1; }
+  }
 
   .score-big { font-size: 3rem; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
   .score-big small { font-size: 1.2rem; color: var(--muted); font-weight: 400; }
@@ -112,7 +141,8 @@
   .review .link { align-self: flex-start; font: inherit; font-size: 14px; color: var(--accent); background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; }
   @media (prefers-reduced-motion: reduce) { .bar > div { transition: none; } }
 </style>
-
+</head>
+<body>
 <div class="wrap">
   <header>
     <div class="eyebrow">UNISA · Técnicas de Programação</div>
@@ -302,7 +332,7 @@
       card.appendChild(fb);
     }
 
-    var act = el("div", "actions");
+    var act = el("div", "actions bar");
     var prev = el("button", "btn", "Anterior");
     prev.type = "button"; prev.disabled = cur === 0;
     prev.addEventListener("click", function () { go(cur - 1); });
@@ -395,3 +425,5 @@
   render();
 })();
 </script>
+</body>
+</html>
