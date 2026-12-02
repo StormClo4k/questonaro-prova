@@ -1,0 +1,397 @@
+<title>Revisão de Programação</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  /* Layout: coluna única de leitura, cartão de questão no centro, grade de navegação 5x4 abaixo. */
+  :root {
+    --bg: #f3f5f9;
+    --surface: #ffffff;
+    --fg: #172036;
+    --muted: #5b6578;
+    --line: #d9dfeb;
+    --accent: #1d4ed8;
+    --accent-fg: #ffffff;
+    --accent-soft: #e8eefc;
+    --ok: #15803d;
+    --ok-bg: #e6f4ea;
+    --bad: #b91c1c;
+    --bad-bg: #fdecec;
+    --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1422; --surface: #161e30; --fg: #e8ecf5; --muted: #98a3ba; --line: #2a3550;
+      --accent: #7aa2ff; --accent-fg: #0e1422; --accent-soft: #1b2745;
+      --ok: #5fd38a; --ok-bg: #12281c; --bad: #ff8a8a; --bad-bg: #2e1617;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1422; --surface: #161e30; --fg: #e8ecf5; --muted: #98a3ba; --line: #2a3550;
+    --accent: #7aa2ff; --accent-fg: #0e1422; --accent-soft: #1b2745;
+    --ok: #5fd38a; --ok-bg: #12281c; --bad: #ff8a8a; --bad-bg: #2e1617;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.55;
+    padding-block: 20px 40px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  code { font-family: var(--font-mono); font-size: 0.92em; background: var(--accent-soft); padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+
+  header { display: flex; flex-direction: column; gap: 4px; }
+  .eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  h1 { font-size: 1.5rem; line-height: 1.2; margin: 0; font-weight: 600; text-wrap: balance; }
+
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-variant-numeric: tabular-nums; font-size: 14px; color: var(--muted); }
+  .stats b { color: var(--fg); font-weight: 600; }
+  .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .bar > div { height: 100%; background: var(--accent); width: 0; transition: width .25s ease; }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .qhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .qnum { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+  .tag { font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 2px 10px; border-radius: 999px; }
+  .qtext { font-size: 1.1rem; line-height: 1.5; margin: 0; font-weight: 500; }
+
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt {
+    display: flex; gap: 12px; align-items: flex-start; text-align: left; width: 100%;
+    font: inherit; color: inherit; background: var(--surface);
+    border: 1.5px solid var(--line); border-radius: 8px; padding: 12px 14px; cursor: pointer;
+    min-height: 48px;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+  .opt:disabled { cursor: default; }
+  .letter { font-family: var(--font-mono); font-weight: 500; width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 6px; border: 1.5px solid var(--line); font-size: 13px; }
+  .otext { min-width: 0; overflow-wrap: anywhere; padding-top: 1px; }
+  .opt.ok { border-color: var(--ok); background: var(--ok-bg); }
+  .opt.ok .letter { background: var(--ok); border-color: var(--ok); color: var(--bg); }
+  .opt.bad { border-color: var(--bad); background: var(--bad-bg); }
+  .opt.bad .letter { background: var(--bad); border-color: var(--bad); color: var(--bg); }
+  .opt.dim { opacity: .6; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .fb { border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+  .fb.ok { background: var(--ok-bg); }
+  .fb.bad { background: var(--bad-bg); }
+  .fb h2 { margin: 0; font-size: 1rem; font-weight: 600; }
+  .fb.ok h2 { color: var(--ok); }
+  .fb.bad h2 { color: var(--bad); }
+  .fb p { margin: 0; }
+
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { font: inherit; font-weight: 500; border-radius: 8px; padding: 10px 16px; border: 1.5px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; min-height: 44px; }
+  .btn:hover:not(:disabled) { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  .btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .spacer { flex: 1; }
+
+  .nav { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+  .chip { font-family: var(--font-mono); font-size: 13px; font-variant-numeric: tabular-nums; aspect-ratio: 1; min-height: 34px; border-radius: 6px; border: 1.5px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; padding: 0; }
+  .chip.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .chip.bad { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+  .chip.cur { outline: 3px solid var(--accent); outline-offset: 1px; }
+  @media (max-width: 480px) { .nav { grid-template-columns: repeat(5, minmax(0, 1fr)); } .card { padding: 16px; } }
+
+  .score-big { font-size: 3rem; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .score-big small { font-size: 1.2rem; color: var(--muted); font-weight: 400; }
+  .review { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .review li { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+  .review .meta { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+  .review .link { align-self: flex-start; font: inherit; font-size: 14px; color: var(--accent); background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { .bar > div { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">UNISA · Técnicas de Programação</div>
+    <h1>Revisão para a prova</h1>
+  </header>
+
+  <div>
+    <div class="stats" aria-live="polite">
+      <span><b id="sAns">0</b>/20 respondidas</span><span>·</span>
+      <span><b id="sOk">0</b> acertos</span><span>·</span>
+      <span><b id="sBad">0</b> erros</span>
+    </div>
+    <div class="bar" style="margin-top:8px"><div id="prog"></div></div>
+  </div>
+
+  <main id="main"></main>
+
+  <nav aria-label="Questões">
+    <div class="nav" id="nav"></div>
+  </nav>
+
+  <div class="actions">
+    <button class="btn" id="btnResult" type="button">Ver resultado</button>
+    <button class="btn" id="btnReset" type="button">Recomeçar</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var Q = [
+    { t: "Busca", q: "Em um vetor não ordenado, o usuário precisa localizar o valor 37. Qual estratégia é mais adequada para garantir que todos os elementos sejam verificados até encontrar o valor ou chegar ao final?",
+      o: ["Busca binária", "Busca linear", "Heapify", "Merge Sort", "Factory Method"], a: 1,
+      e: "A busca linear percorre o vetor posição por posição e não exige nenhuma ordem prévia. A busca binária só funciona em vetor ordenado. Heapify e Merge Sort servem para organizar dados, e Factory Method é um padrão de projeto." },
+    { t: "Busca", q: "Na busca linear, o algoritmo encontra o valor procurado na primeira posição do vetor. Quantas comparações com elementos são necessárias?",
+      o: ["Zero", "Uma", "Duas", "Metade do tamanho do vetor", "Todas as posições"], a: 1,
+      e: "É o melhor caso da busca linear: o primeiro elemento já é o valor procurado, então basta uma comparação (complexidade O(1))." },
+    { t: "Busca", q: "Para que a busca binária funcione corretamente, qual condição deve ser atendida pelo vetor?",
+      o: ["O vetor deve conter apenas números pares", "O vetor deve estar ordenado", "O vetor deve ter tamanho fixo", "O vetor deve estar preenchido com valores diferentes", "O vetor deve estar invertido"], a: 1,
+      e: "A busca binária descarta metade do vetor a cada passo comparando com o elemento do meio. Isso só é válido se o vetor estiver ordenado. Ela não depende de paridade, tamanho fixo ou valores distintos." },
+    { t: "Busca", q: "Considere o vetor ordenado <code>[2, 4, 6, 8, 10, 12, 14]</code>. Em uma busca binária pelo valor 10, qual é a sequência de nós ou posições analisada?",
+      o: ["2, 4, 10", "14, 12, 10", "8, 12, 10", "6, 8, 10", "8, 10, 14"], a: 2,
+      e: "O meio do vetor é o 8 (posição 3). Como 10 &gt; 8, a busca segue na metade direita <code>[10, 12, 14]</code>, cujo meio é 12. Como 10 &lt; 12, vai para a esquerda e encontra o 10. Sequência: 8, 12, 10." },
+    { t: "Ordenação", q: "No Bubble Sort, qual é o comportamento normalmente observado durante uma passagem completa em ordem crescente?",
+      o: ["O menor elemento é sempre colocado na primeira posição sem comparações", "Elementos adjacentes são comparados e os maiores tendem a avançar para o final", "O vetor é dividido em duas partes iguais", "O elemento central é escolhido como pivô", "Os elementos são organizados por contagem de ocorrências"], a: 1,
+      e: "O Bubble Sort compara pares de vizinhos e troca quando estão fora de ordem. Por isso, a cada passagem o maior elemento \"borbulha\" até o final. Dividir o vetor é do Merge Sort, pivô é do Quick Sort e contagem é do Counting Sort." },
+    { t: "Ordenação", q: "No Insertion Sort, ao inserir o valor 5 na sequência parcialmente ordenada <code>[3, 8]</code>, qual será o resultado após o deslocamento necessário?",
+      o: ["[5, 3, 8]", "[3, 5, 8]", "[3, 8, 5]", "[8, 5, 3]", "[8, 3, 5]"], a: 1,
+      e: "O Insertion Sort compara o 5 com os elementos já ordenados: o 8 é maior e é deslocado uma posição à direita, e o 3 é menor, então o 5 entra logo depois dele. Resultado: <code>[3, 5, 8]</code>." },
+    { t: "Ordenação", q: "No Selection Sort aplicado ao vetor <code>[7, 4, 9, 2]</code>, qual será o vetor após a primeira passagem?",
+      o: ["[7, 4, 2, 9]", "[2, 4, 9, 7]", "[4, 7, 9, 2]", "[9, 7, 4, 2]", "[2, 7, 4, 9]"], a: 1,
+      e: "Na primeira passagem o Selection Sort procura o menor elemento de todo o vetor (o 2) e troca com a primeira posição (o 7). Resultado: <code>[2, 4, 9, 7]</code>." },
+    { t: "Ordenação", q: "Qual característica diferencia o Comb Sort do Bubble Sort?",
+      o: ["O Comb Sort nunca realiza trocas", "O Comb Sort compara inicialmente elementos separados por um intervalo que diminui", "O Comb Sort só pode ordenar textos", "O Bubble Sort utiliza uma árvore binária", "O Comb Sort depende de uma tabela de contagem"], a: 1,
+      e: "O Comb Sort é uma melhoria do Bubble Sort: começa comparando elementos distantes (um intervalo, ou gap, grande) e vai reduzindo esse intervalo até 1. Isso elimina rapidamente os valores pequenos que estão no fim do vetor." },
+    { t: "Ordenação", q: "No Shell Sort, qual é a função do valor denominado gap?",
+      o: ["Definir o número de elementos repetidos", "Indicar o intervalo entre elementos comparados em uma etapa", "Armazenar o maior elemento do vetor", "Informar o número de folhas de uma árvore", "Escolher o pivô da partição"], a: 1,
+      e: "O gap é a distância entre os elementos que são comparados e ordenados (como um Insertion Sort espaçado) em cada etapa. O gap diminui a cada rodada até chegar a 1." },
+    { t: "Heap Sort", q: "No Heap Sort em ordem crescente, a construção de uma max-heap tem como principal efeito:",
+      o: ["Colocar o menor elemento na raiz", "Colocar o maior elemento na raiz da heap", "Dividir o vetor em duas listas ordenadas", "Eliminar todas as comparações", "Manter o vetor sempre em ordem decrescente"], a: 1,
+      e: "Em uma max-heap, cada pai é maior ou igual aos filhos, então o maior elemento fica na raiz. O Heap Sort troca essa raiz com o último elemento para fixá-lo na posição final." },
+    { t: "Heap Sort", q: "Após trocar a raiz de uma max-heap com o último elemento do trecho ainda não ordenado, qual procedimento deve ser realizado?",
+      o: ["Reiniciar a busca linear", "Aplicar heapify na parte restante da heap", "Aplicar Factory Method", "Remover todos os nós folha", "Inverter todo o vetor"], a: 1,
+      e: "Depois da troca, o novo elemento da raiz pode violar a propriedade da max-heap. É preciso aplicar heapify (afundar a raiz) na parte restante da heap para restaurá-la, e então repetir o processo." },
+    { t: "Merge Sort", q: "Qual é a ideia central do Merge Sort?",
+      o: ["Comparar somente elementos vizinhos", "Dividir o vetor, ordenar as partes e intercalá-las", "Escolher sempre o último elemento como pivô", "Contar a frequência de cada valor", "Usar uma única troca por passagem"], a: 1,
+      e: "O Merge Sort usa dividir para conquistar: divide o vetor ao meio, ordena cada metade (recursivamente) e depois intercala (merge) as partes ordenadas em um vetor final ordenado." },
+    { t: "Merge Sort", q: "Considerando um vetor com n elementos, qual é a complexidade de tempo típica do Merge Sort?",
+      o: ["O(1)", "O(log n)", "O(n)", "O(n log n)", "O(n²) em todos os casos"], a: 3,
+      e: "O vetor é dividido em cerca de log n níveis, e em cada nível o merge percorre n elementos. Por isso O(n log n), inclusive no pior caso." },
+    { t: "Árvore Binária de Busca", q: "Em uma Árvore Binária de Busca, qual regra deve ser respeitada em relação a cada nó?",
+      o: ["Todos os valores menores ficam à direita e os maiores à esquerda", "Os valores são sempre inseridos por nível", "Valores menores ficam na subárvore esquerda e maiores na direita", "Todos os nós devem possuir dois filhos", "A raiz deve ser sempre o maior valor"], a: 2,
+      e: "Em cada nó, tudo que é menor fica na subárvore esquerda e tudo que é maior fica na direita. É isso que permite a busca descartar metade da árvore a cada passo. A raiz não precisa ser o maior valor, e nós podem ter 0, 1 ou 2 filhos." },
+    { t: "Árvore Binária de Busca", q: "Em uma Árvore Binária de Busca com raiz 8, filho esquerdo 4 e filho direito de 4 igual a 6, qual caminho será percorrido na busca pelo valor 7?",
+      o: ["8 → 12 → 10", "8 → 4 → 2", "8 → 4 → 6 → posição nula", "8 → 6 → 4", "4 → 6 → 7"], a: 2,
+      e: "A busca começa na raiz 8. Como 7 &lt; 8, vai para a esquerda (4). Como 7 &gt; 4, vai para a direita (6). Como 7 &gt; 6, tenta o filho direito de 6, que não existe. A busca termina em posição nula: o 7 não está na árvore." },
+    { t: "Padrões de projeto", q: "Qual é a principal finalidade do padrão Singleton?",
+      o: ["Criar várias instâncias independentes de uma classe", "Garantir que uma classe possua uma única instância compartilhada", "Adaptar duas interfaces incompatíveis", "Alternar algoritmos de ordenação", "Dividir uma classe em várias subclasses"], a: 1,
+      e: "O Singleton garante que a classe tenha apenas uma instância e fornece um ponto global de acesso a ela. Adaptar interfaces é o Adapter e alternar algoritmos é o Strategy." },
+    { t: "Padrões de projeto", q: "Em um sistema que gera relatórios em PDF, Excel e CSV, qual é a principal vantagem do Factory Method?",
+      o: ["Permitir que o código cliente crie objetos sem depender diretamente das classes concretas", "Garantir que todos os relatórios sejam iguais", "Impedir a criação de novos formatos", "Substituir a necessidade de classes abstratas", "Armazenar todos os relatórios em um único objeto"], a: 0,
+      e: "O Factory Method delega a criação do objeto a um método de fábrica. O cliente pede um relatório sem conhecer a classe concreta (PDF, Excel ou CSV), e novos formatos podem ser adicionados sem alterar o código cliente." },
+    { t: "Padrões de projeto", q: "Um sistema de compras precisa executar estoque, pagamento, emissão de nota e envio, mas deseja oferecer ao cliente um único método <code>finalizarCompra()</code>. Qual padrão é mais apropriado?",
+      o: ["Adapter", "Strategy", "Facade", "Singleton", "Factory Method"], a: 2,
+      e: "O Facade oferece uma interface simples que esconde um conjunto de subsistemas. Aqui, <code>finalizarCompra()</code> chama estoque, pagamento, nota e envio por trás dos panos." },
+    { t: "Padrões de projeto", q: "Uma aplicação nova precisa utilizar uma classe antiga cuja interface é incompatível com a esperada pelo sistema. Qual padrão permite fazer essa adaptação sem alterar a classe original?",
+      o: ["Facade", "Adapter", "Singleton", "Observer", "Strategy"], a: 1,
+      e: "O Adapter funciona como um tradutor: cria uma classe intermediária que converte a interface da classe antiga na interface que o sistema espera, sem mexer na classe original." },
+    { t: "Padrões de projeto", q: "Um sistema calcula frete utilizando estratégias diferentes para PAC, Sedex e transportadora. Qual padrão permite trocar o cálculo utilizado sem concentrar vários if/else no código principal?",
+      o: ["Strategy", "Adapter", "Factory Method", "Facade", "Singleton"], a: 0,
+      e: "O Strategy encapsula cada algoritmo (PAC, Sedex, transportadora) em uma classe própria com a mesma interface. O código principal só escolhe qual estratégia usar, sem cadeias de if/else." }
+  ];
+
+  var N = Q.length, LET = "ABCDE", KEY = "revisao-unisa-v1";
+  var answers = [], cur = 0, view = "q";
+
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY));
+      if (s && Array.isArray(s.answers) && s.answers.length === N) { answers = s.answers; cur = s.cur || 0; return; }
+    } catch (e) {}
+    answers = Array(N).fill(null); cur = 0;
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ answers: answers, cur: cur })); } catch (e) {} }
+
+  var main = document.getElementById("main");
+  var nav = document.getElementById("nav");
+
+  function el(tag, cls, html) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html != null) n.innerHTML = html;
+    return n;
+  }
+
+  function counts() {
+    var a = 0, ok = 0;
+    answers.forEach(function (v, i) { if (v !== null) { a++; if (v === Q[i].a) ok++; } });
+    return { a: a, ok: ok, bad: a - ok };
+  }
+
+  function renderStats() {
+    var c = counts();
+    document.getElementById("sAns").textContent = c.a;
+    document.getElementById("sOk").textContent = c.ok;
+    document.getElementById("sBad").textContent = c.bad;
+    document.getElementById("prog").style.width = (c.a / N * 100) + "%";
+    document.getElementById("btnResult").disabled = c.a === 0;
+  }
+
+  function renderNav() {
+    nav.innerHTML = "";
+    for (var i = 0; i < N; i++) {
+      (function (i) {
+        var cls = "chip";
+        if (answers[i] !== null) cls += answers[i] === Q[i].a ? " ok" : " bad";
+        if (view === "q" && i === cur) cls += " cur";
+        var b = el("button", cls, String(i + 1));
+        b.type = "button";
+        var st = answers[i] === null ? "não respondida" : (answers[i] === Q[i].a ? "acertou" : "errou");
+        b.setAttribute("aria-label", "Questão " + (i + 1) + ", " + st);
+        b.addEventListener("click", function () { go(i); });
+        nav.appendChild(b);
+      })(i);
+    }
+  }
+
+  function go(i) { cur = i; view = "q"; save(); render(); window.scrollTo({ top: 0 }); }
+
+  function renderQuestion() {
+    var q = Q[cur], given = answers[cur], done = given !== null;
+    var card = el("section", "card");
+    var head = el("div", "qhead");
+    head.appendChild(el("span", "qnum", "Questão " + (cur + 1) + " de " + N));
+    head.appendChild(el("span", "tag", q.t));
+    card.appendChild(head);
+    card.appendChild(el("p", "qtext", q.q));
+
+    var opts = el("div", "opts");
+    q.o.forEach(function (txt, i) {
+      var cls = "opt";
+      if (done) {
+        if (i === q.a) cls += " ok";
+        else if (i === given) cls += " bad";
+        else cls += " dim";
+      }
+      var b = el("button", cls);
+      b.type = "button";
+      b.disabled = done;
+      b.appendChild(el("span", "letter", LET[i]));
+      b.appendChild(el("span", "otext", txt));
+      b.addEventListener("click", function () {
+        answers[cur] = i; save(); render();
+        var fb = document.getElementById("fb");
+        if (fb) fb.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      });
+      opts.appendChild(b);
+    });
+    card.appendChild(opts);
+
+    if (done) {
+      var right = given === q.a;
+      var fb = el("div", "fb " + (right ? "ok" : "bad"));
+      fb.id = "fb";
+      fb.setAttribute("role", "status");
+      fb.appendChild(el("h2", null, right ? "Acertou!" : "Errou. A resposta certa é a letra " + LET[q.a] + "."));
+      fb.appendChild(el("p", null, q.e));
+      card.appendChild(fb);
+    }
+
+    var act = el("div", "actions");
+    var prev = el("button", "btn", "Anterior");
+    prev.type = "button"; prev.disabled = cur === 0;
+    prev.addEventListener("click", function () { go(cur - 1); });
+    act.appendChild(prev);
+    act.appendChild(el("span", "spacer"));
+    var next;
+    if (cur < N - 1) {
+      next = el("button", "btn" + (done ? " primary" : ""), "Próxima");
+      next.addEventListener("click", function () { go(cur + 1); });
+    } else {
+      next = el("button", "btn primary", "Ver resultado");
+      next.addEventListener("click", function () { view = "r"; render(); window.scrollTo({ top: 0 }); });
+    }
+    next.type = "button";
+    act.appendChild(next);
+    card.appendChild(act);
+    main.appendChild(card);
+  }
+
+  function renderResult() {
+    var c = counts();
+    var card = el("section", "card");
+    card.appendChild(el("div", "eyebrow", "Resultado"));
+    card.appendChild(el("div", "score-big", c.ok + "<small> / " + N + "</small>"));
+    var pct = c.a ? Math.round(c.ok / c.a * 100) : 0;
+    var msg = c.a < N
+      ? "Você respondeu " + c.a + " de " + N + " questões e acertou " + pct + "% delas."
+      : "Você acertou " + pct + "% da revisão.";
+    card.appendChild(el("p", null, msg));
+
+    var wrong = [];
+    answers.forEach(function (v, i) { if (v !== null && v !== Q[i].a) wrong.push(i); });
+    var skipped = answers.filter(function (v) { return v === null; }).length;
+
+    if (wrong.length) {
+      card.appendChild(el("h2", null, "Para revisar"));
+      var ul = el("ul", "review");
+      wrong.forEach(function (i) {
+        var li = el("li");
+        li.appendChild(el("span", "meta", "Questão " + (i + 1) + " · " + Q[i].t));
+        li.appendChild(el("span", null, "Certa: <b>" + LET[Q[i].a] + ")</b> " + Q[i].o[Q[i].a]));
+        var b = el("button", "link", "Rever explicação");
+        b.type = "button";
+        b.addEventListener("click", function () { go(i); });
+        li.appendChild(b);
+        ul.appendChild(li);
+      });
+      card.appendChild(ul);
+    } else if (c.a === N) {
+      card.appendChild(el("p", null, "Nenhum erro. Revisão completa."));
+    }
+
+    var act = el("div", "actions");
+    if (wrong.length) {
+      var rb = el("button", "btn primary", "Refazer só as erradas");
+      rb.type = "button";
+      rb.addEventListener("click", function () {
+        wrong.forEach(function (i) { answers[i] = null; });
+        cur = wrong[0]; view = "q"; save(); render(); window.scrollTo({ top: 0 });
+      });
+      act.appendChild(rb);
+    }
+    if (skipped) {
+      var sb = el("button", "btn", "Ir para as não respondidas");
+      sb.type = "button";
+      sb.addEventListener("click", function () { go(answers.findIndex(function (v) { return v === null; })); });
+      act.appendChild(sb);
+    }
+    var bk = el("button", "btn", "Voltar às questões");
+    bk.type = "button";
+    bk.addEventListener("click", function () { view = "q"; render(); });
+    act.appendChild(bk);
+    card.appendChild(act);
+    main.appendChild(card);
+  }
+
+  function render() {
+    main.innerHTML = "";
+    if (view === "r") renderResult(); else renderQuestion();
+    renderStats();
+    renderNav();
+  }
+
+  document.getElementById("btnResult").addEventListener("click", function () { view = "r"; render(); window.scrollTo({ top: 0 }); });
+  document.getElementById("btnReset").addEventListener("click", function () {
+    answers = Array(N).fill(null); cur = 0; view = "q"; save(); render(); window.scrollTo({ top: 0 });
+  });
+
+  load();
+  render();
+})();
+</script>
